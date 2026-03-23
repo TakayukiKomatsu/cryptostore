@@ -1,0 +1,19 @@
+# Worktrees
+.worktrees/
+
+# Dependencies
+node_modules/
+cryptoscope/node_modules/
+
+# Build output
+dist/
+.vite/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Editor
+.DS_Store
+*.swp
