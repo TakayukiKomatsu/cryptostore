@@ -4,7 +4,28 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>cryptoscope</title>
+    <title>CryptoScope</title>
+    <!--
+      WHY: This inline script runs synchronously before ANY JavaScript bundle loads.
+      It reads the persisted theme from localStorage and applies the 'dark' class
+      to <html> before the first paint. Without this, there is always a brief flash
+      of the light theme when the page loads in dark mode, because Zustand hydrates
+      after React mounts (too late). This is the only reliable fix for a Vite SPA.
+      The key 'cryptoscope-theme' must match the name in themeStore.ts.
+    -->
+    <script>
+      ;(function () {
+        try {
+          const stored = localStorage.getItem('cryptoscope-theme')
+          const theme = stored ? JSON.parse(stored).state?.theme : null
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark')
+          }
+        } catch (_) {
+          // Silently ignore if localStorage is unavailable (e.g., private browsing).
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
