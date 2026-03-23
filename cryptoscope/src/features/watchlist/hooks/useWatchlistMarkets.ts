@@ -1,0 +1,41 @@
+// src/features/watchlist/hooks/useWatchlistMarkets.ts
+// WHY: This hook reads coin IDs from the watchlistStore and fetches market
+// data for only those IDs. When the store changes (user adds/removes a coin),
+// the query key changes and TanStack Query refetches automatically.
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { apiFetch } from '@/shared/lib/api'
+import { queryKeys } from '@/shared/lib/query-keys'
+import { MarketsResponseSchema, type CoinMarket } from '@/features/markets/types'
+import { useWatchlistStore } from '@/shared/stores/watchlistStore'
+
+export function useWatchlistMarkets() {
+  // WHY: We read coinIds from the store inside the hook — not passed as a param.
+  // This makes the hook self-contained: components that use it don't need to
+  // know about the store at all.
+  const coinIds = useWatchlistStore((s) => s.coinIds)
+
+  return useSuspenseQuery({
+    // WHY: queryKey includes coinIds so TanStack Query treats a different
+    // set of IDs as a different query — it refetches when the watchlist changes.
+    queryKey: queryKeys.watchlistMarkets(coinIds),
+    queryFn: async (): Promise<CoinMarket[]> => {
+      // WHY: Early return for empty watchlist avoids an API call with ids=''
+      // which would return all coins instead of nothing.
+      if (coinIds.length === 0) return []
+
+      const params = new URLSearchParams({
+        vs_currency: 'usd',
+        ids: coinIds.join(','),
+        order: 'market_cap_desc',
+        sparkline: 'false',
+        price_change_percentage: '7d',
+      })
+
+      const raw = await apiFetch(`/coins/markets?${params.toString()}`)
+      return MarketsResponseSchema.parse(raw)
+    },
+    staleTime: 25_000,
+    // WHY: refetchInterval keeps watchlist prices as fresh as the Markets page.
+    refetchInterval: 30_000,
+  })
+}
