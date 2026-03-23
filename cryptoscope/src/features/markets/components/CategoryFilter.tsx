@@ -4,7 +4,6 @@
 // with new data — a potentially slow operation. useTransition keeps the
 // dropdown interactive while the new data renders in the background.
 import { useTransition } from 'react'
-import { useFiltersStore } from '@/shared/stores/filtersStore'
 import {
   Select,
   SelectContent,
@@ -12,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useFiltersStore } from '@/shared/stores/filtersStore'
 import type { Category } from '../types'
 
 interface Props {
@@ -26,23 +26,19 @@ export function CategoryFilter({ categories }: Props) {
   // dropdown responsive has higher priority than re-rendering the table below.
   const [isPending, startTransition] = useTransition()
 
-  function handleChange(value: string) {
+  function handleChange(value: string | null) {
     startTransition(() => {
-      setCategory(value === 'all' ? null : value)
+      setCategory(value === 'all' || value === null ? null : value)
     })
   }
 
   return (
     <Select value={category ?? 'all'} onValueChange={handleChange}>
-      <SelectTrigger
-        className='w-48'
-        aria-busy={isPending}
-        data-pending={isPending}
-      >
-        <SelectValue placeholder='All categories' />
+      <SelectTrigger className="w-48" aria-busy={isPending} data-pending={isPending}>
+        <SelectValue placeholder="All categories" />
       </SelectTrigger>
-      <SelectContent className='max-h-64'>
-        <SelectItem value='all'>All categories</SelectItem>
+      <SelectContent className="max-h-64">
+        <SelectItem value="all">All categories</SelectItem>
         {categories.map((cat) => (
           <SelectItem key={cat.category_id} value={cat.category_id}>
             {cat.name}

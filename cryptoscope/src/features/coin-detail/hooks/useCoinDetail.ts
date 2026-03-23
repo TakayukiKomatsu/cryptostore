@@ -5,7 +5,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { apiFetch } from '@/shared/lib/api'
 import { queryKeys } from '@/shared/lib/query-keys'
-import { CoinDetailSchema, type CoinDetail } from '../types'
+import { type CoinDetail, CoinDetailSchema } from '../types'
 
 export function useCoinDetail(id: string) {
   return useSuspenseQuery({

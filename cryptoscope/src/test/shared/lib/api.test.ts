@@ -1,10 +1,11 @@
 // WHY: We test the API client with msw (Mock Service Worker) instead of
 // mocking fetch directly. MSW intercepts at the network level, so our tests
 // exercise the real fetch/JSON pipeline — only the server response is faked.
+
+import { HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { http, HttpResponse } from 'msw'
-import { server } from '@/test/mocks/server'
 import { apiFetch, RateLimitError } from '@/shared/lib/api'
+import { server } from '@/test/mocks/server'
 
 describe('apiFetch', () => {
   it('returns parsed JSON on success', async () => {

@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest'
-import { renderHook, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { http, HttpResponse } from 'msw'
-import { server } from '@/test/mocks/server'
-import { useCoinDetail } from '@/features/coin-detail/hooks/useCoinDetail'
+import { renderHook, waitFor } from '@testing-library/react'
+import { HttpResponse, http } from 'msw'
 import type { ReactNode } from 'react'
+import { describe, expect, it } from 'vitest'
+import { useCoinDetail } from '@/features/coin-detail/hooks/useCoinDetail'
+import { server } from '@/test/mocks/server'
 
 function createWrapper() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })

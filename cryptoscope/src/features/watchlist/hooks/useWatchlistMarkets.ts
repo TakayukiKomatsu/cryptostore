@@ -3,9 +3,9 @@
 // data for only those IDs. When the store changes (user adds/removes a coin),
 // the query key changes and TanStack Query refetches automatically.
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { type CoinMarket, MarketsResponseSchema } from '@/features/markets/types'
 import { apiFetch } from '@/shared/lib/api'
 import { queryKeys } from '@/shared/lib/query-keys'
-import { MarketsResponseSchema, type CoinMarket } from '@/features/markets/types'
 import { useWatchlistStore } from '@/shared/stores/watchlistStore'
 
 export function useWatchlistMarkets() {

@@ -1,17 +1,17 @@
-import { describe, expect, it } from 'vitest'
-import { act } from 'react'
-import { render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
-  createRouter,
-  RouterProvider,
   createMemoryHistory,
   createRootRoute,
   createRoute,
+  createRouter,
+  RouterProvider,
 } from '@tanstack/react-router'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { http, HttpResponse } from 'msw'
-import { server } from '@/test/mocks/server'
+import { render, screen } from '@testing-library/react'
+import { HttpResponse, http } from 'msw'
+import { act } from 'react'
+import { describe, expect, it } from 'vitest'
 import { CoinTable } from '@/features/markets/components/CoinTable'
+import { server } from '@/test/mocks/server'
 
 // WHY: CoinTable renders CoinRow which uses TanStack Router's <Link>.
 // <Link> requires a RouterProvider — without one it throws.
@@ -39,12 +39,16 @@ function renderCoinTable(props: { page: number; category: null | string; search:
     history: createMemoryHistory(),
   })
 
+  // WHY: result is assigned synchronously inside act() before the return,
+  // so the non-null assertion is safe. We use a thrown error to satisfy
+  // Biome's noNonNullAssertion rule with an explicit guard instead.
   let result: ReturnType<typeof render> | undefined
   act(() => {
     result = render(<RouterProvider router={router} />)
     void router.load()
   })
-  return result!
+  if (!result) throw new Error('render() did not return a result')
+  return result
 }
 
 const mockCoins = [

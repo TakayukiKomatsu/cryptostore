@@ -4,9 +4,9 @@
 // toggle) and features/watchlist (the watchlist page). A component used
 // by multiple features belongs in shared/.
 import { Star } from 'lucide-react'
-import { useWatchlistStore } from '@/shared/stores/watchlistStore'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useWatchlistStore } from '@/shared/stores/watchlistStore'
 
 interface Props {
   coinId: string
@@ -21,14 +21,12 @@ export function WatchlistToggle({ coinId, className }: Props) {
 
   return (
     <Button
-      variant='ghost'
-      size='icon'
+      variant="ghost"
+      size="icon"
       onClick={() => toggle(coinId)}
       // WHY: aria-label includes the coinId so assistive technology tells the
       // user WHICH coin they are adding/removing — not just "button".
-      aria-label={
-        isWatched ? `Remove ${coinId} from watchlist` : `Add ${coinId} to watchlist`
-      }
+      aria-label={isWatched ? `Remove ${coinId} from watchlist` : `Add ${coinId} to watchlist`}
       className={cn('transition-colors', className)}
     >
       <Star

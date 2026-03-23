@@ -2,16 +2,19 @@
 // WHY: Purely presentational — receives already-fetched chart data as props.
 // Data fetching is the hook's responsibility; this component only renders.
 import {
-  AreaChart,
   Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  type TooltipProps,
 } from 'recharts'
-import type { ValueType, NameType } from 'recharts/types/component/DefaultTooltipContent'
+import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent'
+// WHY: In Recharts v3, TooltipContentProps (not TooltipProps) carries the
+// runtime props injected by Recharts into the custom content component:
+// active, payload, label, coordinate, etc.
+import type { TooltipContentProps } from 'recharts/types/component/Tooltip'
 import type { ChartPoint } from '../types'
 
 interface Props {
@@ -21,14 +24,14 @@ interface Props {
 
 // WHY: Custom tooltip instead of Recharts default because the default shows
 // raw millisecond timestamps and unformatted numbers — not user-friendly.
-function CustomTooltip({ active, payload, label }: TooltipProps<ValueType, NameType>) {
+function CustomTooltip({ active, payload, label }: TooltipContentProps<ValueType, NameType>) {
   if (!active || !payload?.length) return null
   const price = payload[0]?.value as number | undefined
   const date = new Date(label as number)
 
   return (
-    <div className='rounded-lg border border-border/50 bg-background/95 px-3 py-2 shadow-xl backdrop-blur-sm'>
-      <p className='text-[11px] text-muted-foreground'>
+    <div className="rounded-lg border border-border/50 bg-background/95 px-3 py-2 shadow-xl backdrop-blur-sm">
+      <p className="text-[11px] text-muted-foreground">
         {date.toLocaleDateString('en-US', {
           month: 'short',
           day: 'numeric',
@@ -37,7 +40,7 @@ function CustomTooltip({ active, payload, label }: TooltipProps<ValueType, NameT
           minute: '2-digit',
         })}
       </p>
-      <p className='font-mono text-sm font-semibold'>
+      <p className="font-mono text-sm font-semibold">
         {price !== undefined
           ? new Intl.NumberFormat('en-US', {
               style: 'currency',
@@ -65,26 +68,22 @@ export function PriceChart({ data, coinName }: Props) {
   return (
     // WHY: ResponsiveContainer fills its parent's width. Never hardcode width
     // in Recharts — it breaks responsive layouts.
-    <ResponsiveContainer width='100%' height={280}>
+    <ResponsiveContainer width="100%" height={280}>
       <AreaChart data={data} margin={{ top: 5, right: 5, bottom: 0, left: 5 }}>
         <defs>
           {/* WHY: Gradient fill fades from the chart color to transparent at the
               bottom, creating a professional financial-chart look without appearing
               as a solid filled rectangle. */}
-          <linearGradient id={gradientId} x1='0' y1='0' x2='0' y2='1'>
-            <stop offset='5%' stopColor={chartColor} stopOpacity={0.25} />
-            <stop offset='95%' stopColor={chartColor} stopOpacity={0} />
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor={chartColor} stopOpacity={0.25} />
+            <stop offset="95%" stopColor={chartColor} stopOpacity={0} />
           </linearGradient>
         </defs>
 
-        <CartesianGrid
-          strokeDasharray='3 3'
-          stroke='currentColor'
-          className='text-border/30'
-        />
+        <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-border/30" />
 
         <XAxis
-          dataKey='time'
+          dataKey="time"
           tickFormatter={(ts: number) =>
             new Date(ts).toLocaleDateString('en-US', {
               month: 'short',
@@ -96,7 +95,7 @@ export function PriceChart({ data, coinName }: Props) {
           axisLine={false}
           // WHY: 'preserveStartEnd' shows the first and last tick labels,
           // giving clear time bounds without cluttering the axis.
-          interval='preserveStartEnd'
+          interval="preserveStartEnd"
         />
 
         <YAxis
@@ -117,11 +116,15 @@ export function PriceChart({ data, coinName }: Props) {
           domain={['auto', 'auto']}
         />
 
-        <Tooltip content={<CustomTooltip />} />
+        {/* WHY: Pass CustomTooltip as a render function, not an element (<CustomTooltip />).
+            In Recharts v3, TooltipContentProps has required fields that TypeScript
+            would complain about on an uninstantiated element. A render function receives
+            the fully populated props from Recharts at runtime. */}
+        <Tooltip content={(props) => <CustomTooltip {...props} />} />
 
         <Area
-          type='monotone'
-          dataKey='price'
+          type="monotone"
+          dataKey="price"
           stroke={chartColor}
           strokeWidth={2}
           fill={`url(#${gradientId})`}

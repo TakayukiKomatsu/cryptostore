@@ -3,9 +3,10 @@
 // routes and renders <Outlet /> where child routes appear. This is where we
 // mount the Layout component so it appears on every page without repeating it
 // in every route file.
+
+import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/router-devtools'
-import type { QueryClient } from '@tanstack/react-query'
 import { Layout } from '@/shared/components/Layout'
 
 // WHY: createRootRouteWithContext passes the queryClient type through the

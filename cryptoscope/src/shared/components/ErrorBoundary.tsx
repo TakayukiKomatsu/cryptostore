@@ -47,15 +47,16 @@ export class ErrorBoundary extends Component<Props, State> {
       const isRateLimit = error instanceof RateLimitError
 
       return (
-        <div className='flex flex-col items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-center'>
-          <p className='text-sm font-medium text-destructive'>
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-center">
+          <p className="text-sm font-medium text-destructive">
             {isRateLimit
               ? 'Rate limit reached. Please wait a moment before retrying.'
               : 'Something went wrong loading this section.'}
           </p>
           <button
+            type="button"
             onClick={this.reset}
-            className='text-xs text-muted-foreground underline hover:text-foreground'
+            className="text-xs text-muted-foreground underline hover:text-foreground"
           >
             Try again
           </button>

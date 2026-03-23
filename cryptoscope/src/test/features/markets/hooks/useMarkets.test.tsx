@@ -1,13 +1,14 @@
 // WHY: We test hooks in isolation using renderHook + a QueryClientProvider wrapper.
 // The test verifies that the hook fetches data correctly and returns it in the
 // expected shape — not the UI that displays it.
-import { describe, expect, it } from 'vitest'
-import { renderHook, waitFor } from '@testing-library/react'
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { http, HttpResponse } from 'msw'
-import { server } from '@/test/mocks/server'
-import { useMarkets } from '@/features/markets/hooks/useMarkets'
+import { renderHook, waitFor } from '@testing-library/react'
+import { HttpResponse, http } from 'msw'
 import type { ReactNode } from 'react'
+import { describe, expect, it } from 'vitest'
+import { useMarkets } from '@/features/markets/hooks/useMarkets'
+import { server } from '@/test/mocks/server'
 
 // WHY: We create a fresh QueryClient per test so cache from one test doesn't
 // affect another. A shared QueryClient would cause test pollution.
@@ -42,10 +43,9 @@ describe('useMarkets', () => {
       ),
     )
 
-    const { result } = renderHook(
-      () => useMarkets({ page: 1, category: null, search: '' }),
-      { wrapper: createWrapper() },
-    )
+    const { result } = renderHook(() => useMarkets({ page: 1, category: null, search: '' }), {
+      wrapper: createWrapper(),
+    })
 
     await waitFor(() => expect(result.current.data).toBeDefined())
     expect(result.current.data[0]?.name).toBe('Bitcoin')
@@ -60,10 +60,9 @@ describe('useMarkets', () => {
       }),
     )
 
-    const { result } = renderHook(
-      () => useMarkets({ page: 1, category: 'defi', search: '' }),
-      { wrapper: createWrapper() },
-    )
+    const { result } = renderHook(() => useMarkets({ page: 1, category: 'defi', search: '' }), {
+      wrapper: createWrapper(),
+    })
 
     await waitFor(() => expect(result.current.data).toBeDefined())
     expect(capturedUrl).toContain('category=defi')

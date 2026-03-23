@@ -37,25 +37,41 @@ function CoinTableInner({ page, category, search }: Props) {
 
   if (filtered.length === 0) {
     return (
-      <div className='flex flex-col items-center gap-2 py-16 text-center'>
-        <p className='text-sm text-muted-foreground'>No coins match your search.</p>
-        <p className='text-xs text-muted-foreground/60'>Try a different name or symbol.</p>
+      <div className="flex flex-col items-center gap-2 py-16 text-center">
+        <p className="text-sm text-muted-foreground">No coins match your search.</p>
+        <p className="text-xs text-muted-foreground/60">Try a different name or symbol.</p>
       </div>
     )
   }
 
   return (
-    <table className='w-full text-left'>
+    <table className="w-full text-left">
       <thead>
-        <tr className='border-b border-border/50'>
-          <th className='px-4 py-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70'>#</th>
-          <th className='px-4 py-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70'>Coin</th>
-          <th className='px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70'>Price</th>
-          <th className='px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70'>24h</th>
-          <th className='px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70'>7d</th>
-          <th className='px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70'>Market Cap</th>
-          <th className='px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70'>Volume</th>
-          <th className='px-4 py-3 text-center text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70'>★</th>
+        <tr className="border-b border-border/50">
+          <th className="px-4 py-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+            #
+          </th>
+          <th className="px-4 py-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+            Coin
+          </th>
+          <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+            Price
+          </th>
+          <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+            24h
+          </th>
+          <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+            7d
+          </th>
+          <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+            Market Cap
+          </th>
+          <th className="px-4 py-3 text-right text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+            Volume
+          </th>
+          <th className="px-4 py-3 text-center text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+            ★
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -69,9 +85,15 @@ function CoinTableInner({ page, category, search }: Props) {
 
 export function CoinTable(props: Props) {
   return (
-    <div className='overflow-hidden rounded-xl border border-border/50 bg-card'>
+    <div className="overflow-hidden rounded-xl border border-border/50 bg-card">
       <ErrorBoundary>
-        <Suspense fallback={<div className='p-4'><TableSkeleton rows={25} /></div>}>
+        <Suspense
+          fallback={
+            <div className="p-4">
+              <TableSkeleton rows={25} />
+            </div>
+          }
+        >
           <CoinTableInner {...props} />
         </Suspense>
       </ErrorBoundary>

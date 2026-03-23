@@ -22,15 +22,17 @@ export function TimeframeSelector() {
   }
 
   return (
-    <div
-      className='flex items-center rounded-lg border border-border/50 bg-muted/30 p-0.5'
-      role='group'
-      aria-label='Select chart timeframe'
+    // WHY: <fieldset> is the semantic HTML element for grouping related form controls.
+    // Biome's useSemanticElements rule flags role="group" on <div> in favor of <fieldset>.
+    // We reset fieldset's browser defaults (border/padding/min-inline-size) via CSS classes.
+    <fieldset
+      className="flex items-center rounded-lg border border-border/50 bg-muted/30 p-0.5 [&]:m-0 [&]:min-w-0 [&]:border-border/50"
+      aria-label="Select chart timeframe"
     >
       {TIMEFRAMES.map(({ label, days }) => (
         <button
           key={days}
-          type='button'
+          type="button"
           onClick={() => select(days)}
           aria-pressed={timeframe === days}
           className={cn(
@@ -45,6 +47,6 @@ export function TimeframeSelector() {
           {label}
         </button>
       ))}
-    </div>
+    </fieldset>
   )
 }

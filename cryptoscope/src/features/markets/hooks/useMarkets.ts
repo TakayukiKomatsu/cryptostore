@@ -7,7 +7,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { apiFetch } from '@/shared/lib/api'
 import { queryKeys } from '@/shared/lib/query-keys'
-import { MarketsResponseSchema, type CoinMarket } from '../types'
+import { type CoinMarket, MarketsResponseSchema } from '../types'
 
 interface UseMarketsParams {
   page: number

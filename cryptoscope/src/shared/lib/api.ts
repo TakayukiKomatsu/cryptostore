@@ -14,10 +14,7 @@ export class RateLimitError extends Error {
   }
 }
 
-export async function apiFetch<T = unknown>(
-  path: string,
-  options?: RequestInit,
-): Promise<T> {
+export async function apiFetch<T = unknown>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
