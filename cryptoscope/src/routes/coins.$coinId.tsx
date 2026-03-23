@@ -15,10 +15,15 @@ import type { Timeframe } from '@/features/coin-detail/types'
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary'
 import { Skeleton } from '@/shared/components/Skeleton'
 import { WatchlistToggle } from '@/shared/components/WatchlistToggle'
+import { formatPrecise } from '@/shared/lib/formatters'
+import { useUserStore } from '@/shared/stores/userStore'
 
+// WHY: timeframe is optional in the URL schema (no .catch() here).
+// When absent, the component falls back to the user's defaultTimeframe from
+// userStore. This lets the Settings page control the default without
+// hardcoding 7 days into every coin detail link.
 const searchSchema = z.object({
-  // WHY: .catch(7) defaults to 7-day chart when no timeframe param is in the URL.
-  timeframe: z.union([z.literal(1), z.literal(7), z.literal(30), z.literal(365)]).catch(7),
+  timeframe: z.union([z.literal(1), z.literal(7), z.literal(30), z.literal(365)]).optional(),
 })
 
 export const Route = createFileRoute('/coins/$coinId')({
@@ -32,8 +37,11 @@ export const Route = createFileRoute('/coins/$coinId')({
 function ChartSection({ coinId, timeframe }: { coinId: string; timeframe: Timeframe }) {
   const { data: detail } = useCoinDetail(coinId)
   const { data: chartData } = useCoinChart(coinId, timeframe)
+  // WHY: Read baseCurrency inside the component (not from getState()) so React
+  // re-renders ChartSection when the currency changes in Settings.
+  const baseCurrency = useUserStore((s) => s.baseCurrency)
 
-  return <PriceChart data={chartData} coinName={detail.name} />
+  return <PriceChart data={chartData} coinName={detail.name} currency={baseCurrency} />
 }
 
 function StatsSection({ coinId }: { coinId: string }) {
@@ -43,9 +51,8 @@ function StatsSection({ coinId }: { coinId: string }) {
 
 function HeaderSection({ coinId }: { coinId: string }) {
   const { data } = useCoinDetail(coinId)
+  const baseCurrency = useUserStore((s) => s.baseCurrency)
 
-  // WHY: price_change_percentage_24h drives the color — green for positive,
-  // red for negative, matching the convention used in CoinRow on the Markets page.
   const change = data.market_data.price_change_percentage_24h
   const isPositive = change !== null && change >= 0
 
@@ -61,13 +68,7 @@ function HeaderSection({ coinId }: { coinId: string }) {
           without the user needing to scroll to the stats grid. */}
       <div className="ml-auto text-right">
         <p className="font-mono text-2xl font-semibold">
-          {data.market_data.current_price.usd !== null
-            ? new Intl.NumberFormat('en-US', {
-                style: 'currency',
-                currency: 'USD',
-                maximumSignificantDigits: 6,
-              }).format(data.market_data.current_price.usd)
-            : '—'}
+          {formatPrecise(data.market_data.current_price[baseCurrency], baseCurrency)}
         </p>
         {change !== null && (
           <p className={`text-sm font-medium ${isPositive ? 'text-emerald-500' : 'text-red-500'}`}>
@@ -84,9 +85,12 @@ function HeaderSection({ coinId }: { coinId: string }) {
 
 function CoinDetailPage() {
   const { coinId } = Route.useParams()
-  // WHY: timeframe is validated by searchSchema above — it's always one of
-  // 1 | 7 | 30 | 365, never undefined (defaults to 7 via .catch(7)).
-  const { timeframe } = Route.useSearch()
+  const { timeframe: urlTimeframe } = Route.useSearch()
+  // WHY: Fall back to the user's preferred default timeframe when none is in the URL.
+  // This means navigating to /coins/bitcoin with no ?timeframe= shows the
+  // timeframe the user set in Settings, not a hardcoded 7-day default.
+  const defaultTimeframe = useUserStore((s) => s.defaultTimeframe)
+  const timeframe = (urlTimeframe ?? defaultTimeframe) as Timeframe
 
   return (
     <div className="space-y-6">
@@ -103,8 +107,6 @@ function CoinDetailPage() {
         </Suspense>
       </ErrorBoundary>
 
-      {/* WHY: Chart is in its own card with border to visually separate it
-          from the stats grid below — matching the design of the Markets table card. */}
       <div className="rounded-xl border border-border/50 bg-card p-4">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-sm font-medium text-muted-foreground">Price Chart</h2>
@@ -112,7 +114,7 @@ function CoinDetailPage() {
         </div>
         <ErrorBoundary>
           <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
-            <ChartSection coinId={coinId} timeframe={timeframe as Timeframe} />
+            <ChartSection coinId={coinId} timeframe={timeframe} />
           </Suspense>
         </ErrorBoundary>
       </div>
@@ -120,11 +122,7 @@ function CoinDetailPage() {
       <ErrorBoundary>
         <Suspense
           fallback={
-            // WHY: 4 skeleton cards mirror the first row of the StatsGrid
-            // (4 columns on large screens) so the page doesn't jump on load.
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-              {/* WHY: Static keys instead of array index — these are fixed placeholder
-                  slots that never reorder, so named keys are cleaner than index. */}
               {(['mc', 'vol', 'fdv', 'ath'] as const).map((k) => (
                 <Skeleton key={k} className="h-20" />
               ))}

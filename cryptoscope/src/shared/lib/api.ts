@@ -3,7 +3,11 @@
 // CoinGecko's unusual error format, and log/trace requests.
 // We deliberately avoid axios — native fetch is sufficient and has no bundle cost.
 
-const BASE_URL = 'https://api.coingecko.com/api/v3'
+// WHY: In development, requests go to /coingecko/api/v3 which Vite proxies to
+// api.coingecko.com server-side — avoiding browser CORS restrictions.
+// In production (served from a real domain or behind a reverse proxy), you'd
+// replace this with your own backend or a CoinGecko Pro key with CORS headers.
+const BASE_URL = '/coingecko/api/v3'
 
 // WHY: A custom error class lets callers use `instanceof RateLimitError`
 // to distinguish rate-limit errors from other failures — without string matching.

@@ -18,4 +18,19 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(__dirname, './src') },
   },
+  server: {
+    // WHY: CoinGecko's free API doesn't send CORS headers, so browsers block
+    // requests made directly from localhost. The proxy intercepts any request
+    // to /coingecko/* and forwards it to api.coingecko.com server-side —
+    // the browser never sees a cross-origin request, so CORS never fires.
+    proxy: {
+      '/coingecko': {
+        target: 'https://api.coingecko.com',
+        changeOrigin: true,
+        // WHY: Strip the /coingecko prefix before forwarding so
+        // /coingecko/api/v3/coins/markets → api.coingecko.com/api/v3/coins/markets
+        rewrite: (path) => path.replace(/^\/coingecko/, ''),
+      },
+    },
+  },
 })

@@ -6,41 +6,12 @@ import { Link } from '@tanstack/react-router'
 import { TrendingDown, TrendingUp } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { WatchlistToggle } from '@/shared/components/WatchlistToggle'
+import { formatCompact, formatPrice } from '@/shared/lib/formatters'
+import { useUserStore } from '@/shared/stores/userStore'
 import type { CoinMarket } from '../types'
 
 interface Props {
   coin: CoinMarket
-}
-
-// WHY: Intl.NumberFormat is built-in and handles locale-specific formatting.
-// We reuse it rather than writing our own number formatting logic.
-function formatPrice(price: number | null): string {
-  if (price === null) return '—'
-  // WHY: maximumSignificantDigits adapts to magnitude: BTC at $65,000 shows
-  // 2 decimal places; SHIB at $0.000012 shows meaningful precision.
-  if (price >= 1) {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(price)
-  }
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumSignificantDigits: 4,
-  }).format(price)
-}
-
-function formatLargeNumber(value: number | null): string {
-  if (value === null) return '—'
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    notation: 'compact',
-    maximumFractionDigits: 2,
-  }).format(value)
 }
 
 function PctChange({ value }: { value: number | null }) {
@@ -61,6 +32,11 @@ function PctChange({ value }: { value: number | null }) {
 }
 
 export function CoinRow({ coin }: Props) {
+  // WHY: Reading baseCurrency in the row component (not passed as a prop)
+  // keeps the API surface of CoinRow minimal. Any parent that renders CoinRow
+  // doesn't need to know about currency — the row handles its own formatting.
+  const baseCurrency = useUserStore((s) => s.baseCurrency)
+
   return (
     <tr className="group border-b border-border/50 transition-colors hover:bg-muted/40">
       <td className="w-10 px-4 py-3 text-xs text-muted-foreground">
@@ -77,7 +53,7 @@ export function CoinRow({ coin }: Props) {
             />
           </div>
           <div>
-            <div className="font-medium leading-tight group-hover:text-violet-400 transition-colors">
+            <div className="font-medium leading-tight transition-colors group-hover:text-violet-400">
               {coin.name}
             </div>
             <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -87,7 +63,7 @@ export function CoinRow({ coin }: Props) {
         </Link>
       </td>
       <td className="px-4 py-3 text-right font-mono text-sm font-medium">
-        {formatPrice(coin.current_price)}
+        {formatPrice(coin.current_price, baseCurrency)}
       </td>
       <td className="px-4 py-3 text-right">
         <PctChange value={coin.price_change_percentage_24h} />
@@ -96,10 +72,10 @@ export function CoinRow({ coin }: Props) {
         <PctChange value={coin.price_change_percentage_7d_in_currency} />
       </td>
       <td className="px-4 py-3 text-right font-mono text-sm text-muted-foreground">
-        {formatLargeNumber(coin.market_cap)}
+        {formatCompact(coin.market_cap, baseCurrency)}
       </td>
       <td className="px-4 py-3 text-right font-mono text-sm text-muted-foreground">
-        {formatLargeNumber(coin.total_volume)}
+        {formatCompact(coin.total_volume, baseCurrency)}
       </td>
       <td className="px-4 py-3 text-center">
         <WatchlistToggle coinId={coin.id} />

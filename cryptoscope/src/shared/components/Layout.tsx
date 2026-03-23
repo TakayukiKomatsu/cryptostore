@@ -4,8 +4,9 @@
 // boundary so it loads independently of the main page content.
 
 import { Link } from '@tanstack/react-router'
-import { BarChart3 } from 'lucide-react'
+import { BarChart3, Settings2 } from 'lucide-react'
 import { Suspense } from 'react'
+import { useUserStore } from '@/shared/stores/userStore'
 import { ErrorBoundary } from './ErrorBoundary'
 import { GlobalStatsBar, GlobalStatsBarSkeleton } from './GlobalStatsBar'
 import { ThemeToggle } from './ThemeToggle'
@@ -15,6 +16,10 @@ interface Props {
 }
 
 export function Layout({ children }: Props) {
+  // WHY: username is shown in the nav when set so the user sees their name
+  // without navigating to Settings — a small personalization touch.
+  const username = useUserStore((s) => s.username)
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* WHY: ErrorBoundary wraps GlobalStatsBar specifically so a /global
@@ -57,7 +62,21 @@ export function Layout({ children }: Props) {
             </Link>
           </nav>
 
-          <ThemeToggle />
+          <div className="flex items-center gap-3">
+            {/* WHY: Show username when set — gives the app a personalized feel
+                and acts as a visual hint that Settings has been configured. */}
+            {username && (
+              <span className="hidden text-sm text-muted-foreground sm:block">{username}</span>
+            )}
+            <Link
+              to="/settings"
+              aria-label="Settings"
+              className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground [&.active]:text-violet-400"
+            >
+              <Settings2 className="h-4 w-4" />
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

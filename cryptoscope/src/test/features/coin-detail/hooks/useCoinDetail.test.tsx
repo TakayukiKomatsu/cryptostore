@@ -38,7 +38,7 @@ const mockDetail = {
 describe('useCoinDetail', () => {
   it('returns parsed coin data', async () => {
     server.use(
-      http.get('https://api.coingecko.com/api/v3/coins/bitcoin', () =>
+      http.get('http://localhost/coingecko/api/v3/coins/bitcoin', () =>
         HttpResponse.json(mockDetail),
       ),
     )

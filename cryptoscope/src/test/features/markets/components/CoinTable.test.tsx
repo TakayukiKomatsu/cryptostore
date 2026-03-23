@@ -70,7 +70,7 @@ const mockCoins = [
 describe('CoinTable', () => {
   it('renders a row for each coin after loading', async () => {
     server.use(
-      http.get('https://api.coingecko.com/api/v3/coins/markets', () =>
+      http.get('http://localhost/coingecko/api/v3/coins/markets', () =>
         HttpResponse.json(mockCoins),
       ),
     )
@@ -82,7 +82,7 @@ describe('CoinTable', () => {
 
   it('shows empty state when search has no matches', async () => {
     server.use(
-      http.get('https://api.coingecko.com/api/v3/coins/markets', () =>
+      http.get('http://localhost/coingecko/api/v3/coins/markets', () =>
         HttpResponse.json(mockCoins),
       ),
     )

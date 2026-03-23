@@ -17,7 +17,13 @@ export const CoinMarketSchema = z.object({
   // newly listed coins or coins with missing data.
   price_change_percentage_24h: z.number().nullable(),
   price_change_percentage_7d_in_currency: z.number().nullable(),
-  sparkline_in_7d: z.object({ price: z.array(z.number()) }).nullable(),
+  // WHY: .optional() because the watchlist query passes sparkline=false,
+  // so CoinGecko omits the field entirely (undefined) rather than returning null.
+  // .nullable() handles the case when sparkline=true but data is unavailable.
+  sparkline_in_7d: z
+    .object({ price: z.array(z.number()) })
+    .optional()
+    .nullable(),
 })
 
 export const MarketsResponseSchema = z.array(CoinMarketSchema)

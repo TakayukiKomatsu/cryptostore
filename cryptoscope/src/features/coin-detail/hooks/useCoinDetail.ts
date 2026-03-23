@@ -5,11 +5,17 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { apiFetch } from '@/shared/lib/api'
 import { queryKeys } from '@/shared/lib/query-keys'
+import { useUserStore } from '@/shared/stores/userStore'
 import { type CoinDetail, CoinDetailSchema } from '../types'
 
 export function useCoinDetail(id: string) {
+  // WHY: Reading baseCurrency inside the hook keeps components unaware of the
+  // store. When the user changes currency, the query key changes and this
+  // hook re-fetches the coin's data in the new currency automatically.
+  const baseCurrency = useUserStore((s) => s.baseCurrency)
+
   return useSuspenseQuery({
-    queryKey: queryKeys.coin(id),
+    queryKey: queryKeys.coin(id, baseCurrency),
     queryFn: async (): Promise<CoinDetail> => {
       // WHY: localization=false removes the large localized description object
       // (saves ~50 KB per request). tickers/community/developer data similarly

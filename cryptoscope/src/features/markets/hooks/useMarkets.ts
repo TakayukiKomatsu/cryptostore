@@ -1,12 +1,8 @@
 // src/features/markets/hooks/useMarkets.ts
-// WHY: This hook encapsulates ALL concerns for fetching market data:
-// the query key, the fetch function, staleTime, and polling.
-// Components that display market data import THIS hook — they never call
-// apiFetch or construct query keys directly. This is the "thin waist" pattern:
-// the hook is the interface between the network layer and the UI layer.
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { apiFetch } from '@/shared/lib/api'
 import { queryKeys } from '@/shared/lib/query-keys'
+import { useUserStore } from '@/shared/stores/userStore'
 import { type CoinMarket, MarketsResponseSchema } from '../types'
 
 interface UseMarketsParams {
@@ -16,26 +12,26 @@ interface UseMarketsParams {
 }
 
 export function useMarkets({ page, category, search }: UseMarketsParams) {
+  // WHY: Reading baseCurrency and coinsPerPage from the store here means the
+  // hook re-runs automatically when the user changes settings — no prop drilling.
+  const baseCurrency = useUserStore((s) => s.baseCurrency)
+  const coinsPerPage = useUserStore((s) => s.coinsPerPage)
+
   return useSuspenseQuery({
-    queryKey: queryKeys.markets({ page, category, search }),
+    // WHY: currency in the key means USD and EUR data are cached separately.
+    // Switching currencies shows fresh data, not stale USD values.
+    queryKey: queryKeys.markets({ page, category, search, currency: baseCurrency }),
     queryFn: async (): Promise<CoinMarket[]> => {
-      // WHY: We build the URL params dynamically — only add optional params
-      // when they have a value. An empty category param would filter out all results.
       const params = new URLSearchParams({
-        vs_currency: 'usd',
+        vs_currency: baseCurrency,
         order: 'market_cap_desc',
-        per_page: '25',
+        per_page: String(coinsPerPage),
         page: String(page),
         sparkline: 'true',
         price_change_percentage: '7d',
       })
 
       if (category) params.set('category', category)
-
-      // WHY: CoinGecko doesn't support a search param on /coins/markets —
-      // filtering by search happens client-side after fetch (in the component).
-      // We don't add search to the API call but DO include it in the query key
-      // so the cache is keyed correctly per search term.
 
       const raw = await apiFetch(`/coins/markets?${params.toString()}`)
       return MarketsResponseSchema.parse(raw)

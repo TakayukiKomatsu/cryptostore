@@ -4,6 +4,18 @@
 // unknown fields, so we get only what we need without breaking on API additions.
 import { z } from 'zod'
 
+// WHY: z.record(z.string(), z.number().nullable()) instead of z.object({ usd: ... })
+// because CoinGecko returns prices for every supported currency in the same object:
+// { usd: 65000, eur: 60000, btc: 1.0, ... }
+// Using a record lets us access data.market_data.current_price[baseCurrency]
+// at runtime, so all components automatically show the user's chosen currency
+// without any special-casing per currency code.
+const CurrencyMapSchema = z.record(z.string(), z.number().nullable())
+
+// WHY: ATH/ATL dates are keyed the same way as prices — one date per currency.
+// We use a string record here (not number) because dates are ISO strings.
+const CurrencyDateMapSchema = z.record(z.string(), z.string().nullable())
+
 export const CoinDetailSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -18,19 +30,19 @@ export const CoinDetailSchema = z.object({
     homepage: z.array(z.string()),
   }),
   market_data: z.object({
-    current_price: z.object({ usd: z.number().nullable() }),
-    market_cap: z.object({ usd: z.number().nullable() }),
-    total_volume: z.object({ usd: z.number().nullable() }),
-    // WHY: .nullable() — CoinGecko can temporarily return null for these
-    // when data pipelines are lagging.
+    current_price: CurrencyMapSchema,
+    market_cap: CurrencyMapSchema,
+    total_volume: CurrencyMapSchema,
+    // WHY: price_change_percentage_24h is a single number, not per-currency,
+    // because CoinGecko calculates it relative to the vs_currency you request.
     price_change_percentage_24h: z.number().nullable(),
-    ath: z.object({ usd: z.number().nullable() }),
-    ath_date: z.object({ usd: z.string().nullable() }),
-    atl: z.object({ usd: z.number().nullable() }),
-    atl_date: z.object({ usd: z.string().nullable() }),
+    ath: CurrencyMapSchema,
+    ath_date: CurrencyDateMapSchema,
+    atl: CurrencyMapSchema,
+    atl_date: CurrencyDateMapSchema,
     circulating_supply: z.number().nullable(),
     total_supply: z.number().nullable(),
-    fully_diluted_valuation: z.object({ usd: z.number().nullable() }),
+    fully_diluted_valuation: CurrencyMapSchema,
   }),
 })
 

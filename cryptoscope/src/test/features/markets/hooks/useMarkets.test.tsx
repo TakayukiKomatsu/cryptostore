@@ -38,7 +38,7 @@ const mockCoin = {
 describe('useMarkets', () => {
   it('returns market data from the API', async () => {
     server.use(
-      http.get('https://api.coingecko.com/api/v3/coins/markets', () =>
+      http.get('http://localhost/coingecko/api/v3/coins/markets', () =>
         HttpResponse.json([mockCoin]),
       ),
     )
@@ -54,7 +54,7 @@ describe('useMarkets', () => {
   it('includes category in the query params when set', async () => {
     let capturedUrl = ''
     server.use(
-      http.get('https://api.coingecko.com/api/v3/coins/markets', ({ request }) => {
+      http.get('http://localhost/coingecko/api/v3/coins/markets', ({ request }) => {
         capturedUrl = request.url
         return HttpResponse.json([mockCoin])
       }),

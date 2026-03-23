@@ -15,16 +15,24 @@ import type { NameType, ValueType } from 'recharts/types/component/DefaultToolti
 // runtime props injected by Recharts into the custom content component:
 // active, payload, label, coordinate, etc.
 import type { TooltipContentProps } from 'recharts/types/component/Tooltip'
+import { formatCompact, formatPrecise } from '@/shared/lib/formatters'
+import type { Currency } from '@/shared/stores/userStore'
 import type { ChartPoint } from '../types'
 
 interface Props {
   data: ChartPoint[]
   coinName: string
+  currency: Currency
 }
 
-// WHY: Custom tooltip instead of Recharts default because the default shows
-// raw millisecond timestamps and unformatted numbers — not user-friendly.
-function CustomTooltip({ active, payload, label }: TooltipContentProps<ValueType, NameType>) {
+// WHY: currency is passed down into CustomTooltip so the hover price label
+// matches whatever currency the user has selected in Settings.
+function CustomTooltip({
+  active,
+  payload,
+  label,
+  currency,
+}: TooltipContentProps<ValueType, NameType> & { currency: Currency }) {
   if (!active || !payload?.length) return null
   const price = payload[0]?.value as number | undefined
   const date = new Date(label as number)
@@ -40,20 +48,12 @@ function CustomTooltip({ active, payload, label }: TooltipContentProps<ValueType
           minute: '2-digit',
         })}
       </p>
-      <p className="font-mono text-sm font-semibold">
-        {price !== undefined
-          ? new Intl.NumberFormat('en-US', {
-              style: 'currency',
-              currency: 'USD',
-              maximumSignificantDigits: 6,
-            }).format(price)
-          : '—'}
-      </p>
+      <p className="font-mono text-sm font-semibold">{formatPrecise(price, currency)}</p>
     </div>
   )
 }
 
-export function PriceChart({ data, coinName }: Props) {
+export function PriceChart({ data, coinName, currency }: Props) {
   // WHY: Chart color reflects direction — green if price went up over the period,
   // red if it went down. This is a standard convention in financial charts.
   const firstPrice = data[0]?.price ?? 0
@@ -99,14 +99,9 @@ export function PriceChart({ data, coinName }: Props) {
         />
 
         <YAxis
-          tickFormatter={(v: number) =>
-            new Intl.NumberFormat('en-US', {
-              style: 'currency',
-              currency: 'USD',
-              notation: 'compact',
-              maximumFractionDigits: 0,
-            }).format(v)
-          }
+          // WHY: formatCompact keeps Y-axis labels short (e.g. "₿0.001", "$65K")
+          // so they don't crowd the chart area regardless of currency.
+          tickFormatter={(v: number) => formatCompact(v, currency)}
           tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
           tickLine={false}
           axisLine={false}
@@ -120,7 +115,7 @@ export function PriceChart({ data, coinName }: Props) {
             In Recharts v3, TooltipContentProps has required fields that TypeScript
             would complain about on an uninstantiated element. A render function receives
             the fully populated props from Recharts at runtime. */}
-        <Tooltip content={(props) => <CustomTooltip {...props} />} />
+        <Tooltip content={(props) => <CustomTooltip {...props} currency={currency} />} />
 
         <Area
           type="monotone"
