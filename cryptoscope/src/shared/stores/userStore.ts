@@ -8,7 +8,7 @@ import type { Timeframe } from '@/features/coin-detail/types'
 
 // WHY: Named union types instead of plain strings give TypeScript a closed set
 // of valid values — a component can't accidentally pass 'CAD' or misspell 'btc'.
-export type Currency = 'usd' | 'eur' | 'gbp' | 'jpy' | 'btc' | 'eth'
+export type Currency = 'usd' | 'eur' | 'gbp' | 'jpy' | 'brl' | 'btc' | 'eth'
 export type CoinsPerPage = 10 | 25 | 50
 
 // WHY: Re-export so settings page only needs to import from userStore,
@@ -20,6 +20,7 @@ export const CURRENCIES: { value: Currency; label: string }[] = [
   { value: 'eur', label: 'EUR – Euro' },
   { value: 'gbp', label: 'GBP – British Pound' },
   { value: 'jpy', label: 'JPY – Japanese Yen' },
+  { value: 'brl', label: 'BRL – Brazilian Real' },
   { value: 'btc', label: 'BTC – Bitcoin' },
   { value: 'eth', label: 'ETH – Ethereum' },
 ]
