@@ -4,9 +4,13 @@
 // via `Route.useParams()`.
 
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import { z } from 'zod'
-import { PriceChart } from '@/features/coin-detail/components/PriceChart'
+// WHY: PriceChart bundles recharts (~300KB). Lazy-loading it means recharts is
+// only downloaded when the user navigates to a coin detail page, not on initial load.
+const PriceChart = lazy(() =>
+  import('@/features/coin-detail/components/PriceChart').then((m) => ({ default: m.PriceChart })),
+)
 import { StatsGrid } from '@/features/coin-detail/components/StatsGrid'
 import { TimeframeSelector } from '@/features/coin-detail/components/TimeframeSelector'
 import { useCoinChart } from '@/features/coin-detail/hooks/useCoinChart'

@@ -16,7 +16,3 @@ export const GlobalStatsSchema = z.object({
     market_cap_percentage: z.record(z.string(), z.number()),
   }),
 })
-
-// WHY: z.infer extracts the TypeScript type FROM the Zod schema.
-// This is the single source of truth — no separate interface needed.
-export type GlobalStats = z.infer<typeof GlobalStatsSchema>

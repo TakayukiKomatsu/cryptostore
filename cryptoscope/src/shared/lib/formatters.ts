@@ -87,12 +87,3 @@ export function formatPrecise(value: number | null | undefined, currency: Curren
   }).format(value)
 }
 
-// currencyLabel — returns a short symbol for column headers / labels.
-// WHY: The table header says "Price (BTC)" when the user picks Bitcoin,
-// making it obvious the column is in their chosen currency.
-export function currencyLabel(currency: Currency): string {
-  // WHY: Non-null assertion is safe — CRYPTO_SYMBOLS is keyed by 'btc'|'eth'
-  // and isCrypto() guarantees we only reach this branch for those two values.
-  if (isCrypto(currency)) return CRYPTO_SYMBOLS[currency] as string
-  return currency.toUpperCase()
-}
